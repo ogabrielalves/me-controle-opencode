@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  email               String                @unique @db.VarChar(255)
+  name                String                @db.VarChar(255)
+  password_hash       String                @db.VarChar(255)
+  created_at          DateTime?             @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime?             @default(now()) @updatedAt @db.Timestamptz(6)
+  role                String?               @default("user") @db.VarChar(20)
+  salary              Decimal?              @db.Decimal(10, 2)
+  session_version     Int                   @default(0)
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  telegram_bindings   telegram_bindings[]
+  telegram_link_codes telegram_link_codes[]
+  expenses            UserExpense[]
+
+  @@index([email], map: "idx_users_email")
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model UserExpense {
+  name         String    @db.VarChar(255)
+  amount       Decimal   @db.Decimal(10, 2)
+  category     String    @db.VarChar(100)
+  payment_type String?   @db.VarChar(50)
+  expense_date DateTime  @db.Date
+  created_at   DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime? @default(now()) @updatedAt @db.Timestamptz(6)
+  id           String    @id(map: "user_expenses_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String?   @db.Uuid
+  type         String    @db.VarChar(10)
+  user         User?     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "user_expense_user_id_fkey")
+
+  @@index([user_id, type])
+  @@index([category], map: "idx_user_expenses_category")
+  @@index([expense_date], map: "idx_user_expenses_date")
+  @@map("user_transactions")
+}
+
+/// Regra de lançamento recorrente. Os lançamentos são gerados em user_transactions
+/// conforme as datas vencem, ver lib/userRecurring.ts.
+model RecurringExpense {
+  id              String   @id @default(uuid())
+  user_id         String   @db.VarChar(255)
+  type            String   @db.VarChar(10)
+  name            String   @db.VarChar(255)
+  amount          Decimal  @db.Decimal(10, 2)
+  category        String   @db.VarChar(100)
+  payment_type    String?  @db.VarChar(50)
+  /// weekly | monthly | yearly
+  frequency       String   @db.VarChar(10)
+  /// dia do mês (monthly/yearly) ou dia da semana 0-6 (weekly)
+  day             Int
+  /// mês 1-12, só para yearly
+  month           Int?
+  next_date       DateTime @db.Date
+  /// null = nunca termina
+  end_after       Int?
+  generated_count Int      @default(0)
+  active          Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([user_id])
+  @@index([active, next_date])
+  @@map("recurring_transactions")
+}
+
+model telegram_bindings {
+  telegram_id          BigInt    @id
+  user_id              String?   @db.Uuid
+  created_at           DateTime? @default(now()) @db.Timestamp(6)
+  link_code            String?   @db.VarChar(6)
+  link_code_expires_at DateTime? @db.Timestamp(6)
+  users                User?     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model telegram_link_codes {
+  id         Int       @id @default(autoincrement())
+  user_id    String?   @db.Uuid
+  code       String    @db.VarChar(6)
+  expires_at DateTime  @db.Timestamp(6)
+  used       Boolean?  @default(false)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  users      User?     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
