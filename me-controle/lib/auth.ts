@@ -273,6 +273,7 @@ export async function deleteUser(userId: string): Promise<boolean> {
     // Deleta usuário pelo ID
     await prisma.$transaction([
       prisma.userExpense.deleteMany({ where: { user_id: userId } }),
+      prisma.recurringExpense.deleteMany({ where: { user_id: userId } }),
       prisma.user.delete({ where: { id: userId } }),
     ]);
 
