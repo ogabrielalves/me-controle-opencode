@@ -34,6 +34,30 @@ Este repositório tem as duas partes, que conversam com o mesmo banco de dados:
 | [`me-controle/`](me-controle) | O site e a API (Next.js) |
 | [`bot-telegram/`](bot-telegram) | O bot do Telegram (Python), que entende texto, foto e áudio |
 
+## 📸 Como fica
+
+Os dados abaixo são fictícios, gerados só para as imagens.
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-claro.png" alt="Dashboard no tema claro" width="49%" />
+  <img src="docs/screenshots/dashboard-escuro.png" alt="Dashboard no tema escuro" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/relatorios.png" alt="Relatórios do ano" width="49%" />
+  <img src="docs/screenshots/transacoes.png" alt="Extrato de transações" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/recorrencias.png" alt="Recorrências" width="49%" />
+  <img src="docs/screenshots/login.png" alt="Tela de login" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-inicio.png" alt="Início no celular" width="24%" />
+  <img src="docs/screenshots/mobile-extrato.png" alt="Extrato no celular" width="24%" />
+</p>
+
 ## ✨ O que dá para fazer
 
 **No site**
